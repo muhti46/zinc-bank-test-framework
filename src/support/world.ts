@@ -49,6 +49,13 @@ export class CustomWorld extends World {
   public lastTransferFrom?: string;
   public lastTransferTo?: string;
 
+  /**
+   * Source/destination account balances captured BEFORE a transfer.
+   * Used to verify the transfer updated the balances correctly.
+   */
+  public beforeSourceBalance?: number;
+  public beforeDestBalance?: number;
+
   /** Shortcut so step definitions can reach the LoginPage object easily. */
   public get loginPage(): LoginPage {
     return new LoginPage(this.page);
