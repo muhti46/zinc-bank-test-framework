@@ -135,7 +135,15 @@ export class LoginPage {
 
   /** True when the ZincBank branding heading ("Sign in to ZincBank") is visible. */
   async isBrandingVisible(): Promise<boolean> {
-    return this.branding.isVisible();
+    try {
+      // Wait for the branding element to become visible (handles loading race conditions).
+      // 15s timeout ensures even slow page loads are covered.
+      await this.branding.waitFor({ state: 'visible', timeout: 15_000 });
+      return true;
+    } catch {
+      // Element not found or not visible within timeout.
+      return false;
+    }
   }
 
   /** True when the "Open an account" link is visible. */

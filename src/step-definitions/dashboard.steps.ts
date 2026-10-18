@@ -17,6 +17,12 @@ When('I navigate back to the dashboard', async function (this: CustomWorld) {
   await this.page.waitForTimeout(500);
 });
 
+// Alias for "go back to the dashboard" (used in US03-AC4 move money scenarios).
+When('I go back to the dashboard', async function (this: CustomWorld) {
+  await this.dashboardPage.clickNavItem('Dashboard');
+  await this.page.waitForTimeout(500);
+});
+
 When('I reload the page', async function (this: CustomWorld) {
   await this.page.reload({ waitUntil: 'domcontentloaded' });
 });

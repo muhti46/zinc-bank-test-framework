@@ -137,10 +137,14 @@ export class DashboardPage {
 
   // ---- AC6/AC7 — sign out -------------------------------------------------
 
-  /** Clicks the "Sign out" button in the sidebar. */
+  /** Clicks the "Sign out" button in the sidebar and waits for redirect to /login. */
   async signOut(): Promise<void> {
     await this.signOutButton.waitFor({ state: 'visible', timeout: 15_000 });
-    await this.signOutButton.click();
+    // Click and wait for navigation in parallel to handle the async redirect.
+    await Promise.all([
+      this.page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 30_000 }),
+      this.signOutButton.click()
+    ]);
   }
 
   /**

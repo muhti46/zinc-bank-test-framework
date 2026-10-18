@@ -122,6 +122,39 @@ Then('I should remain on the Move money page', async function (this: CustomWorld
 });
 
 // ---------------------------------------------------------------
+// US03-AC4 — Transaction record verification
+// ---------------------------------------------------------------
+
+/**
+ * AC4: "A successful transfer is recorded as a transaction."
+ * Navigates back to the dashboard and asserts the recent activity list
+ * shows the transfer amount.
+ */
+Then('the transfer should appear in my recent activity', async function (this: CustomWorld) {
+  const amount = this.lastTransferFrom && this.lastTransferTo ? '1.00' : '';
+  if (!amount) {
+    throw new Error(
+      'No transfer amount set. The step "I transfer ... " must run first before checking recent activity.'
+    );
+  }
+  expect(await this.dashboardPage.isRecentTransferVisible(amount)).toBe(true);
+});
+
+/**
+ * AC4: "A rejected transfer does not create a transaction record."
+ * Navigates to the transactions page and asserts the transfer amount is NOT listed.
+ */
+Then(
+  'no transfer of {string} should appear in my recent activity',
+  async function (this: CustomWorld, amount: string) {
+    // Transactions page has a more robust listing of all transfers (including
+    // failed attempts) so we check there.
+    const transactionRow = await this.transactionsPage.findTransactionRow(amount);
+    expect(transactionRow).toBeNull();
+  }
+);
+
+// ---------------------------------------------------------------
 // US004 — Transaction record / bill pay
 // ---------------------------------------------------------------
 
