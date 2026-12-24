@@ -201,6 +201,12 @@ export class MoveMoneyPage {
     }
   }
 
+  /** Start of the visible page text (transfer form first), for error messages. */
+  async getVisibleSummary(): Promise<string> {
+    const text = await this.page.locator('main').innerText();
+    return text.replace(/\s+/g, ' ').trim().slice(0, 400);
+  }
+
   /** True when a success message with the "Transferred" prefix is visible. */
   async isSuccessMessageVisible(): Promise<boolean> {
     return (await this.getSuccessMessage()).length > 0;

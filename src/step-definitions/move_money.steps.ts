@@ -84,7 +84,11 @@ When(
 );
 
 Then('I should see the transfer success message', async function (this: CustomWorld) {
-  expect(await this.moveMoneyPage.isSuccessMessageVisible()).toBe(true);
+  const visible = await this.moveMoneyPage.isSuccessMessageVisible();
+  // Say what the page showed instead (error code, balances) - otherwise the
+  // report only reads "expected true, received false".
+  const shown = visible ? '' : await this.moveMoneyPage.getVisibleSummary();
+  expect(visible, `No success message. Page shows: ${shown}`).toBe(true);
 });
 
 /**
