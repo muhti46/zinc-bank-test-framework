@@ -103,43 +103,35 @@ export class TransactionsPage {
   }
 
   /**
-   * Returns the transaction <tr> whose Amount cell equals `amount` (e.g.
-   * "1.00" → matches "+$1.00" / "-$1.00") — or null when no row matches
-   * across the whole (paginated) table. The match is scoped to the Amount
-   * column only, so an amount appearing in page furniture (balances, totals)
-   * or another column never counts. If the row is on a later page, it clicks
-   * through the "Next" pagination until found or the list is exhausted.
+   * True when a transaction with exactly this amount ("1234.50", either sign)
+   * is listed on any page of the history. Only the Amount column (4th: Date,
+   * Description, Type, Amount, Balance) counts.
+   * Errors are NOT swallowed: an unreadable list must fail the test instead of
+   * looking like "no such transaction".
    */
-  async findTransactionRow(amount: string): Promise<Locator | null> {
-    const amountPattern = new RegExp(`[+-]\\$${this.escapeRegExp(amount)}`);
-    const next = this.page.getByTestId('transactions-next');
+  async hasTransactionWithAmount(amount: string): Promise<boolean> {
+    const formatted = Number(amount).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    const rows = this.view.locator('[data-testid^="txn-row-"]');
+    const next = this.page.locator('[data-testid="transactions-next"]');
 
-    try {
-      for (let page = 0; page < 60; page++) {
-        const rows = this.view.locator('tr');
-        const count = await rows.count();
-        for (let i = 0; i < count; i++) {
-          const row = rows.nth(i);
-          // Amount is the 4th column (Date, Description, Type, Amount, Balance).
-          const amountCell = row.locator('td').nth(3);
-          if ((await amountCell.count()) === 0) continue;
-          const text = (await amountCell.textContent()) ?? '';
-          if (amountPattern.test(text.trim())) {
-            return row;
-          }
-        }
-        // Not on this page: move to the next page if there is one.
-        if (await next.isDisabled()) return null;
-        await next.click();
-        await this.view.waitFor({ state: 'visible', timeout: 10_000 });
+    for (;;) {
+      await rows.first().waitFor({ state: 'visible', timeout: 15_000 });
+      const amounts = await rows.locator('td:nth-child(4)').allTextContents();
+      if (amounts.some((text) => text.trim().replace(/^[+-]/, '') === `$${formatted}`)) {
+        return true;
       }
-    } catch {
-      return null;
+      if ((await next.count()) === 0 || (await next.isDisabled())) {
+        return false;
+      }
+      // Wait until the rows of the current page are really replaced.
+      const firstRowId = await rows.first().getAttribute('data-testid');
+      await next.click();
+      await this.view
+        .locator(`[data-testid="${firstRowId}"]`)
+        .waitFor({ state: 'detached', timeout: 15_000 });
     }
-    return null;
-  }
-
-  private escapeRegExp(value: string): string {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 }

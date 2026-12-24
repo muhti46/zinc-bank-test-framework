@@ -129,10 +129,15 @@ Then(
 // US03-AC3 — Insufficient funds
 // ---------------------------------------------------------------
 
+/** One dollar more than the live balance, so the amount is always too high. */
 When(
-  'I try to transfer {string} from {string} to {string}',
-  async function (this: CustomWorld, amount: string, from: string, to: string) {
-    await this.moveMoneyPage.transfer(from, to, amount);
+  'I try to transfer more than the available balance from {string} to {string}',
+  async function (this: CustomWorld, from: string, to: string) {
+    const balance = await readBalance(from, () =>
+      this.moveMoneyPage.getBalanceOfAccount(from)
+    );
+    this.rejectedAmount = (balance + 1).toFixed(2);
+    await this.moveMoneyPage.transfer(from, to, this.rejectedAmount);
   }
 );
 
@@ -169,15 +174,17 @@ Then('the transfer should appear in my recent activity', async function (this: C
 
 /**
  * AC4: "A rejected transfer does not create a transaction record."
- * Navigates to the transactions page and asserts the transfer amount is NOT listed.
+ * Checks every page of the account's transaction history.
  */
 Then(
-  'no transfer of {string} should appear in my recent activity',
-  async function (this: CustomWorld, amount: string) {
-    // Transactions page has a more robust listing of all transfers (including
-    // failed attempts) so we check there.
-    const transactionRow = await this.transactionsPage.findTransactionRow(amount);
-    expect(transactionRow).toBeNull();
+  'the rejected transfer should not appear in my {string} transactions',
+  async function (this: CustomWorld, account: string) {
+    if (!this.rejectedAmount) {
+      throw new Error('No rejected transfer. The step "I try to transfer more ..." must run first.');
+    }
+    await this.transactionsPage.navigateToTransactionsPage();
+    await this.transactionsPage.selectAccountByKeyword(account);
+    expect(await this.transactionsPage.hasTransactionWithAmount(this.rejectedAmount)).toBe(false);
   }
 );
 

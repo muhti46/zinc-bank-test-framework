@@ -62,6 +62,17 @@ When('I open a new ZincBank customer account', async function (this: CustomWorld
   );
 });
 
+/** Same, but with Checking AND Savings (needed by the transfer scenarios). */
+When(
+  'I open a new ZincBank customer account with savings',
+  async function (this: CustomWorld) {
+    this.account = await this.applyPage.applyForNewCustomerWithOptions(
+      ApplyPage.DEFAULT_PASSWORD,
+      { openSavings: true }
+    );
+  }
+);
+
 /** Signs in as the customer that was just opened (original password). */
 When(
   'I sign in with the account I just opened',

@@ -56,6 +56,9 @@ export class CustomWorld extends World {
   public beforeSourceBalance?: number;
   public beforeDestBalance?: number;
 
+  /** Amount of the last transfer that was expected to be rejected ("5001.00"). */
+  public rejectedAmount?: string;
+
   /** Shortcut so step definitions can reach the LoginPage object easily. */
   public get loginPage(): LoginPage {
     return new LoginPage(this.page);
