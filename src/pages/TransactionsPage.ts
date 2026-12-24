@@ -118,7 +118,11 @@ export class TransactionsPage {
     const next = this.page.locator('[data-testid="transactions-next"]');
 
     for (;;) {
-      await rows.first().waitFor({ state: 'visible', timeout: 15_000 });
+      // A new account has no transactions at all: the app shows an empty state.
+      await rows.first().or(this.emptyMessage).first().waitFor({ state: 'visible', timeout: 15_000 });
+      if (await this.emptyMessage.isVisible()) {
+        return false;
+      }
       const amounts = await rows.locator('td:nth-child(4)').allTextContents();
       if (amounts.some((text) => text.trim().replace(/^[+-]/, '') === `$${formatted}`)) {
         return true;
