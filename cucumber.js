@@ -22,7 +22,9 @@ module.exports = {
     format: [
       'progress',
       // Allure reporter - writes raw results into allure-results/ during the run.
-      'allure-cucumberjs/reporter',
+      // It needs its own output file: cucumber-js allows ONE formatter on stdout,
+      // so without a target it replaces 'progress' and hides failures in CI logs.
+      'allure-cucumberjs/reporter:reports/allure-reporter.log',
       'json:reports/cucumber-report.json'
     ],
     // Exit promptly once every scenario is done. Playwright's browser stays
