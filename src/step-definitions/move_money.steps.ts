@@ -7,8 +7,8 @@ import { CustomWorld } from '../support/world';
 // US03 — Moving Money (transfer between Checking and Savings).
 // Step definitions only use high-level Page Object methods.
 //
-// Robustness: Jenkins CI is slow, so poll intervals are generous (45s
-// total budget with backoff) to wait for the asynchronous balance
+// Robustness: Jenkins CI is slow, so poll intervals are generous (25s
+// per account with backoff) to wait for the asynchronous balance
 // updates in the application.
 // ---------------------------------------------------------------
 
@@ -47,13 +47,38 @@ Then('I should see the transfer button', async function (this: CustomWorld) {
 // US03-AC2 — Successful transfer
 // ---------------------------------------------------------------
 
+/**
+ * Waits until the form shows a balance for the account and returns it.
+ * The page object returns '' while the balance is missing; Number('') would
+ * silently become 0, so an empty value must never be used as a balance.
+ */
+async function readBalance(
+  account: string,
+  read: () => Promise<string>
+): Promise<number> {
+  let balance = '';
+  await expect
+    .poll(async () => (balance = await read()), {
+      message: `No balance shown for account "${account}"`,
+      timeout: 15_000
+    })
+    .not.toBe('');
+  return Number(balance);
+}
+
 When(
   'I transfer {string} from {string} to {string}',
   async function (this: CustomWorld, amount: string, from: string, to: string) {
     this.lastTransferFrom = from;
     this.lastTransferTo = to;
-    // Before reading balances, ensure the form has loaded and we are not
-    // using stale data.
+    // Capture the balances BEFORE submitting. Reading them in the later Then
+    // step races with the app: it may already show the updated balances.
+    this.beforeSourceBalance = await readBalance(from, () =>
+      this.moveMoneyPage.getBalanceOfAccount(from)
+    );
+    this.beforeDestBalance = await readBalance(to, () =>
+      this.moveMoneyPage.getBalanceOfToAccount(to)
+    );
     await this.moveMoneyPage.transfer(from, to, amount);
   }
 );
@@ -65,36 +90,38 @@ Then('I should see the transfer success message', async function (this: CustomWo
 /**
  * AC2: "After a successful transfer, the transferred amount should be
  * deducted from the source account and added to the destination account."
- * Polls the live account balances until they reflect the updated values.
+ * Polls the live account balances until they reflect the updated values,
+ * compared with the balances captured before the transfer was submitted.
  */
 Then(
   'the transfer should update the account balances by {string}',
   async function (this: CustomWorld, amount: string) {
     const from = this.lastTransferFrom;
     const to = this.lastTransferTo;
-    if (!from || !to) {
+    const sourceBefore = this.beforeSourceBalance;
+    const destBefore = this.beforeDestBalance;
+    if (!from || !to || sourceBefore === undefined || destBefore === undefined) {
       throw new Error('No transfer was made. The step "I transfer ..." must run first.');
     }
 
-    const sourceBefore = await this.moveMoneyPage.getBalanceOfAccount(from);
-    const destBefore = await this.moveMoneyPage.getBalanceOfToAccount(to);
     const amountNum = Number(amount);
 
     // Poll the AFTER balances: CI environments are slower than local runs.
-    // 45s budget with backoff covers the lag between UI update and app state.
+    // 25s per account (both must fit in the 60s step timeout) covers the lag
+    // between UI update and app state.
     await expect
       .poll(async () => Number(await this.moveMoneyPage.getBalanceOfAccount(from)), {
-        timeout: 45_000,
+        timeout: 25_000,
         intervals: [1000, 2000, 5000, 10000]
       })
-      .toBeCloseTo(Number(sourceBefore) - amountNum, 2);
+      .toBeCloseTo(sourceBefore - amountNum, 2);
 
     await expect
       .poll(async () => Number(await this.moveMoneyPage.getBalanceOfToAccount(to)), {
-        timeout: 45_000,
+        timeout: 25_000,
         intervals: [1000, 2000, 5000, 10000]
       })
-      .toBeCloseTo(Number(destBefore) + amountNum, 2);
+      .toBeCloseTo(destBefore + amountNum, 2);
   }
 );
 
