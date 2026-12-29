@@ -11,6 +11,12 @@ Checks: `npm run typecheck`, `npm run test:smoke`.
 - Update `PROGRESS.md` right after every important step, not at the end of the session: the usage limit can hit at any time. Commit it together with the work.
 - Keep it short (about 60 lines at most): remove old finished items, git has the history. No passwords, keys or personal data.
 
+## Adding features without breaking what exists
+
+- Develop every new feature on its own git branch, never directly on the main branch.
+- Run the existing tests before starting and show that they all still pass at the end. If there are none, first write tests for the critical flows affected.
+- Try it in a development environment first. Go live only with the user's approval.
+
 ## Working efficiently
 
 - Plan briefly first when a task is large or unclear; do small tasks directly.
