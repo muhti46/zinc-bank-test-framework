@@ -23,3 +23,9 @@ Checks: `npm run typecheck`, `npm run test:smoke`.
 - Verify with tests, type check or build before calling something done, and show the result. Mark untested things as untested.
 - Use subagents only when many files/logs must be read or the tasks are independent. Not for small tasks: each one spends its own tokens.
 - Read the part of a file that is needed, and trim long command output.
+- Before a large task, read the relevant code and ask the user about the important design decisions. Settle the goal, the constraints, what must not change and a measurable definition of done.
+- After a large task, have a fresh subagent challenge the result by actually running the code.
+- Never delete or weaken a test to make it pass. Do not just rerun a flaky test: find the cause.
+- When the same mistake is corrected a second time, suggest a short rule here; when the same chore is asked for a second time, suggest automating it.
+- Keep this file under 200 lines and suggest removing outdated rules.
+- When code changed, `.claude/hooks/check.mjs` runs the checks automatically before Claude finishes (Stop hook).
