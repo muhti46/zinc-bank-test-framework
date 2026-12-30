@@ -6,7 +6,8 @@ Checks: `npm run typecheck`, `npm run test:smoke`.
 
 ## Tasks, branches and merging
 
-- Split the work into small tasks. Open a separate branch for each task from the up-to-date main branch; if it depends on an earlier task, build on that branch and state the merge order.
+- Split the work into small tasks. Open a separate branch for each task from the up-to-date main branch; if the user wants to continue before merging, build on the previous branch and state the merge order.
+- Go step by step: do not start the next task before the current one is done, tested and merged. Keep the branch small; if a task grows, split it, and do not mix other work into the branch.
 - Commit and push only to the task's branch, never directly to the main branch.
 - Run the tests on that branch. Once they all pass, say what changed and what the user should try.
 - Merge into the main branch only after the tests pass and the user says "okey, birleştir" ("okay, merge"). "It works" is enough to commit and push, not to merge.
