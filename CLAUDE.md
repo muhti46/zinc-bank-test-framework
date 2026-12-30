@@ -4,6 +4,22 @@ Playwright + Cucumber + TypeScript BDD tests. Setup and structure: `README.md`. 
 
 Checks: `npm run typecheck`, `npm run test:smoke`.
 
+## Tasks, branches and merging
+
+- Split the work into small tasks. Open a separate branch for each task from the up-to-date main branch; if the user wants to continue before merging, build on the previous branch and state the merge order.
+- Go step by step: do not start the next task before the current one is done, tested and merged. Keep the branch small; if a task grows, split it, and do not mix other work into the branch.
+- Commit and push only to the task's branch, never directly to the main branch.
+- Run the tests on that branch. Once they all pass, say what changed and what the user should try.
+- Merge into the main branch only after the tests pass and the user says "okey, birleştir" ("okay, merge"). "It works" is enough to commit and push, not to merge.
+
+## General rules
+
+- Code and commit messages are in English (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`).
+- Ask first before: going live, deleting files or data, anything that sends e-mail/messages or triggers payments, a new paid service, API key or large dependency.
+- Never commit `.env` files, keys or passwords.
+- No `any` and no empty `catch {}`; validate external data. Reuse existing functions, no unrequested refactoring.
+- Do not create new `.md` report files for summaries; explain in the chat. Do not rename the repository or package.
+
 ## Picking up where we left off (PROGRESS.md)
 
 - When the user says "nerede kalmıştık" (where were we): read `PROGRESS.md` first, then check `git status`, `git log --oneline -10` and unmerged branches. If another branch has a newer `PROGRESS.md`, use that one. If the file and git disagree, git is right.
@@ -20,7 +36,6 @@ Checks: `npm run typecheck`, `npm run test:smoke`.
 
 ## Adding features without breaking what exists
 
-- Develop every new feature on its own git branch, never directly on the main branch.
 - Run the existing tests before starting and show that they all still pass at the end. If there are none, first write tests for the critical flows affected.
 - Try it in a development environment first. Go live only with the user's approval.
 
